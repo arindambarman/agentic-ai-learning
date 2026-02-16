@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agentic AI · Learning Module</title>
+    <meta name="description" content="Interactive learning module covering Agentic AI trends, frameworks, and workflows for 2025-2026" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { background: #0a0a0f; overflow: hidden; }
+      /* Loading screen shown until React mounts */
+      #loading-screen {
+        position: fixed; inset: 0; z-index: 9999;
+        background: #0a0a0f;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        font-family: 'JetBrains Mono', monospace;
+        color: rgba(255,255,255,.4);
+      }
+      #loading-screen .spinner {
+        width: 40px; height: 40px;
+        border: 3px solid rgba(255,255,255,.08);
+        border-top-color: #4ECDC4;
+        border-radius: 50%;
+        animation: spin .8s linear infinite;
+        margin-bottom: 20px;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="loading-screen">
+        <div class="spinner"></div>
+        <span style="font-size: 12px; letter-spacing: 2px;">LOADING MODULE...</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

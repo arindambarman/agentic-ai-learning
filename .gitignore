@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output (GitLab Pages reads from public/, but don't commit it)
+public/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cloudflare Wrangler
+api/.wrangler/
