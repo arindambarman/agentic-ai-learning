@@ -3,11 +3,11 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  // GitLab Pages serves from /<repo-name>/ by default
-  // Change this to match your GitLab repo name
+  // GitHub Pages serves from /<repo-name>/ by default
+  // Change this to match your GitHub repo name
   base: "/agentic-ai-learning/",
   build: {
-    outDir: "public",
+    outDir: "dist",
     emptyOutDir: true,
   },
   server: {

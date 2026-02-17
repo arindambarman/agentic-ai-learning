@@ -4,7 +4,7 @@
 
 ```
 ┌──────────────────────┐       ┌─────────────────────────┐
-│   GitLab Pages       │       │  Cloudflare Worker      │
+│   GitHub Pages       │       │  Cloudflare Worker      │
 │   (Static Frontend)  │──────▶│  (API Proxy)            │
 │                      │       │                         │
 │   React + Vite       │       │  /api/chat ──▶ Anthropic│
@@ -18,6 +18,8 @@
 ## Step 1: Deploy the API Proxy (Cloudflare Worker)
 
 The AI Tutor chatbot needs a proxy to call the Anthropic API securely.
+
+> **Skip this step** if you don't need the AI Tutor chatbot — everything else works without it.
 
 ### 1a. Create a Cloudflare account
 - Go to https://dash.cloudflare.com/sign-up (free)
@@ -45,23 +47,24 @@ https://agentic-ai-proxy.<your-subdomain>.workers.dev
 Save this — you'll need it in Step 3.
 
 ### 1e. Update CORS origins
-Edit `api/proxy-worker.js` and add your GitLab Pages URL to `ALLOWED_ORIGINS`:
+Edit `api/proxy-worker.js` and add your GitHub Pages URL to `ALLOWED_ORIGINS`:
 ```js
 const ALLOWED_ORIGINS = [
   "http://localhost:5173",
-  "https://<your-username>.gitlab.io",   // ← add this
+  "https://<your-username>.github.io",   // ← add this
 ];
 ```
-Then re-deploy: `wrangler deploy`
+Then re-deploy: `cd api && wrangler deploy`
 
 ---
 
-## Step 2: Push to GitLab
+## Step 2: Push to GitHub
 
-### 2a. Create a GitLab repo
-- Go to https://gitlab.com/projects/new
-- Create a new blank project called `agentic-ai-learning`
-- Do NOT initialize with README
+### 2a. Create a GitHub repo
+- Go to https://github.com/new
+- Repository name: `agentic-ai-learning`
+- Visibility: **Public** (GitHub Pages is free for public repos)
+- ❌ Do NOT initialize with README, .gitignore, or license
 
 ### 2b. Push your code
 ```bash
@@ -70,35 +73,42 @@ cd C:\Users\arind\projects\agentic-ai-learning
 git init
 git add .
 git commit -m "Initial commit: Agentic AI Learning Module"
-git remote add origin https://gitlab.com/<your-username>/agentic-ai-learning.git
+git remote add origin https://github.com/<your-username>/agentic-ai-learning.git
+git branch -M main
 git push -u origin main
 ```
 
+### 2c. Enable GitHub Pages
+1. Go to your repo on GitHub → **Settings** → **Pages**
+2. Under **Source**, select **GitHub Actions**
+3. That's it — the workflow is already in `.github/workflows/deploy.yml`
+
 ---
 
-## Step 3: Configure GitLab CI/CD Variables
+## Step 3: Configure the API URL Variable
 
-1. Go to your GitLab repo → **Settings** → **CI/CD** → **Variables**
-2. Add a variable:
-   - **Key:** `VITE_API_URL`
+> **Skip this step** if you skipped Step 1 (no AI Tutor).
+
+1. Go to your GitHub repo → **Settings** → **Secrets and variables** → **Actions**
+2. Click the **Variables** tab (not Secrets)
+3. Click **New repository variable**:
+   - **Name:** `VITE_API_URL`
    - **Value:** `https://agentic-ai-proxy.<your-subdomain>.workers.dev`
-   - **Type:** Variable
-   - **Protect variable:** unchecked
-   - **Mask variable:** checked
+4. Click **Add variable**
 
 ---
 
-## Step 4: Trigger Deployment
+## Step 4: Verify Deployment
 
-The pipeline runs automatically on push to `main`. To check:
-1. Go to your GitLab repo → **Build** → **Pipelines**
-2. Wait for the pipeline to pass (should take ~1 minute)
-3. Go to **Deploy** → **Pages** to see your URL
+1. Go to your GitHub repo → **Actions** tab
+2. You should see a workflow run triggered by your push — wait for it to pass (~1 min)
+3. Once complete, your site is live at:
 
-Your site will be live at:
 ```
-https://<your-username>.gitlab.io/agentic-ai-learning/
+https://<your-username>.github.io/agentic-ai-learning/
 ```
+
+If you set the `VITE_API_URL` variable after the first push, click **Actions** → **Deploy to GitHub Pages** → **Run workflow** to trigger a rebuild.
 
 ---
 
@@ -120,7 +130,7 @@ npm run dev
 
 ---
 
-## Updating the GitLab Pages base path
+## Updating the GitHub Pages base path
 
 If your repo name is different from `agentic-ai-learning`, update `vite.config.js`:
 ```js
@@ -133,7 +143,7 @@ base: "/your-repo-name/",
 
 | Service           | Cost                        |
 |-------------------|-----------------------------|
-| GitLab Pages      | Free                        |
+| GitHub Pages      | Free (public repos)         |
 | Cloudflare Worker | Free (100,000 requests/day) |
 | Anthropic API     | ~$0.003 per AI Tutor chat   |
 | **Total hosting** | **$0/month**                |
@@ -153,15 +163,17 @@ If you skip the Cloudflare Worker setup, the tutor will simply show a
 
 ## Troubleshooting
 
-### "Page not found" on GitLab Pages
-- Ensure `vite.config.js` `base` matches your repo name
-- Check that the `pages` job ran successfully in CI/CD → Pipelines
+### "404 Page not found" on GitHub Pages
+- Ensure `vite.config.js` `base` matches your repo name exactly
+- Ensure GitHub Pages source is set to **GitHub Actions** (not "Deploy from a branch")
+- Check that the workflow passed in the **Actions** tab
 
 ### AI Tutor shows "Connection error"
-- Verify VITE_API_URL is set in GitLab CI/CD Variables
+- Verify `VITE_API_URL` is set in Settings → Secrets and variables → Actions → Variables
+- Re-run the workflow after adding the variable (Actions → Run workflow)
 - Check Cloudflare Worker logs: `cd api && wrangler tail`
-- Ensure ALLOWED_ORIGINS includes your GitLab Pages domain
+- Ensure ALLOWED_ORIGINS includes your GitHub Pages domain
 
 ### Blank page on load
 - Open browser DevTools → Console for errors
-- Ensure the build completed successfully in the pipeline
+- Ensure the build completed successfully in the Actions tab

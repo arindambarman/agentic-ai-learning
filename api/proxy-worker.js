@@ -13,14 +13,13 @@
  * After deploying, your worker URL will be something like:
  *   https://agentic-ai-proxy.<your-account>.workers.dev
  *
- * Set that URL as VITE_API_URL in your .env file or GitLab CI variable.
+ * Set that URL as VITE_API_URL in your GitHub repo Settings > Secrets and variables > Actions > Variables.
  */
 
 const ALLOWED_ORIGINS = [
   "http://localhost:5173",              // Vite dev server
   "http://localhost:4173",              // Vite preview
-  // Add your GitLab Pages URL here after deployment:
-  // "https://<username>.gitlab.io",
+  "https://arindambarman.github.io",    // GitHub Pages
 ];
 
 function corsHeaders(origin) {

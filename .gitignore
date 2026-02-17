@@ -1,8 +1,8 @@
 # Dependencies
 node_modules/
 
-# Build output (GitLab Pages reads from public/, but don't commit it)
-public/
+# Build output
+dist/
 
 # Environment files
 .env
